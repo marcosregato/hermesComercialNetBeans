@@ -277,6 +277,52 @@ public class FontConfig {
                     componente.setFont(fontePadrao);
                 }
             }
+
+            /**
+             * Aplica a escala padrão do sistema mantendo a hierarquia visual.
+             */
+            public static void aplicarFonteSistemaRecursivo(java.awt.Container container) {
+                if (container == null) return;
+
+                container.setFont(fontePadrao);
+
+                for (java.awt.Component componente : container.getComponents()) {
+                    if (componente instanceof java.awt.Container) {
+                        aplicarFonteSistemaRecursivo((java.awt.Container) componente);
+                    }
+
+                    if (componente instanceof javax.swing.JTable tabela) {
+                        tabela.setFont(criarFonte(TAMANHO_TABELA, Font.PLAIN));
+                        tabela.getTableHeader().setFont(criarFonte(TAMANHO_TABELA, Font.BOLD));
+                    } else if (componente instanceof javax.swing.JButton) {
+                        componente.setFont(criarFonte(TAMANHO_BOTAO, Font.BOLD));
+                    } else if (componente instanceof javax.swing.JTextField ||
+                        componente instanceof javax.swing.JTextArea ||
+                        componente instanceof javax.swing.JPasswordField) {
+                        componente.setFont(criarFonte(TAMANHO_CAMPO_TEXTO, Font.PLAIN));
+                    } else if (componente instanceof javax.swing.JComboBox ||
+                        componente instanceof javax.swing.JCheckBox ||
+                        componente instanceof javax.swing.JRadioButton ||
+                        componente instanceof javax.swing.JTabbedPane) {
+                        componente.setFont(fontePadrao);
+                    } else if (componente instanceof javax.swing.JMenu ||
+                        componente instanceof javax.swing.JMenuItem) {
+                        componente.setFont(criarFonte(TAMANHO_MENU, Font.PLAIN));
+                    } else if (componente instanceof javax.swing.JLabel label) {
+                        Font fonteAtual = label.getFont();
+                        int tamanhoAtual = fonteAtual != null ? fonteAtual.getSize() : TAMANHO_PADRAO;
+                        if (tamanhoAtual >= 24) {
+                            label.setFont(fonteGrande);
+                        } else if (tamanhoAtual >= 18) {
+                            label.setFont(fonteTitulo);
+                        } else if (tamanhoAtual >= 14) {
+                            label.setFont(fonteSubtitulo);
+                        } else {
+                            label.setFont(fontePadrao);
+                        }
+                    }
+                }
+            }
         }
     }
     

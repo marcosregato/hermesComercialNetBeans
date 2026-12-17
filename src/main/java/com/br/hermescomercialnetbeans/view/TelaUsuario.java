@@ -146,7 +146,7 @@ public class TelaUsuario extends JInternalFrame {
         panelPrincipal = new JPanel(new BorderLayout());
         panelFormulario = new JPanel(new BorderLayout());
         panelBotoes = new JPanel(new FlowLayout());
-        panelFiltros = new JPanel(new FlowLayout());
+        panelFiltros = new JPanel(new GridBagLayout());
         
         // Campos básicos
         txtId = new JTextField(10);
@@ -240,17 +240,40 @@ public class TelaUsuario extends JInternalFrame {
     }
     
     private void configurarLayout() {
-        // Configurar painel de filtros com estilo melhor
-        panelFiltros.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        // Configurar painel de filtros
+        panelFiltros.setBorder(BorderFactory.createTitledBorder("Filtros"));
         panelFiltros.setBackground(Color.WHITE);
-        panelFiltros.add(new JLabel("Nome:"));
-        panelFiltros.add(txtFiltroNome);
-        panelFiltros.add(new JLabel("CPF/CNPJ:"));
-        panelFiltros.add(txtFiltroCpfCnpj);
-        panelFiltros.add(new JLabel("Tipo:"));
-        panelFiltros.add(comboFiltroTipo);
-        panelFiltros.add(chkFiltroAtivos);
-        panelFiltros.add(btBuscar);
+        GridBagConstraints gbcFiltro = new GridBagConstraints();
+        gbcFiltro.insets = new Insets(5, 8, 5, 8);
+        gbcFiltro.fill = GridBagConstraints.HORIZONTAL;
+        gbcFiltro.gridy = 0;
+
+        gbcFiltro.gridx = 0;
+        panelFiltros.add(new JLabel("Nome:"), gbcFiltro);
+        gbcFiltro.gridx = 1;
+        gbcFiltro.weightx = 1.0;
+        panelFiltros.add(txtFiltroNome, gbcFiltro);
+        gbcFiltro.gridx = 2;
+        gbcFiltro.weightx = 0;
+        panelFiltros.add(new JLabel("CPF/CNPJ:"), gbcFiltro);
+        gbcFiltro.gridx = 3;
+        gbcFiltro.weightx = 1.0;
+        panelFiltros.add(txtFiltroCpfCnpj, gbcFiltro);
+        gbcFiltro.gridx = 4;
+        gbcFiltro.weightx = 0;
+        panelFiltros.add(new JLabel("Tipo:"), gbcFiltro);
+        gbcFiltro.gridx = 5;
+        gbcFiltro.weightx = 1.0;
+        panelFiltros.add(comboFiltroTipo, gbcFiltro);
+
+        gbcFiltro.gridx = 0;
+        gbcFiltro.gridy = 1;
+        gbcFiltro.gridwidth = 2;
+        gbcFiltro.weightx = 0;
+        panelFiltros.add(chkFiltroAtivos, gbcFiltro);
+        gbcFiltro.gridx = 5;
+        gbcFiltro.gridwidth = 1;
+        panelFiltros.add(btBuscar, gbcFiltro);
         
         // Configurar painel do formulário com GridBagLayout
         panelCamposBasicos.setLayout(new GridBagLayout());
@@ -497,10 +520,10 @@ public class TelaUsuario extends JInternalFrame {
         panelCamposFornecedor.add(txtCondicoesPagamento, gbcForn);
         
         // Bordas internas para as abas do formulário
-        panelCamposBasicos.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        panelCamposFuncionario.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        panelCamposCliente.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        panelCamposFornecedor.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        configurarTituloSecao(panelCamposBasicos, "Dados Básicos");
+        configurarTituloSecao(panelCamposFuncionario, "Dados do Funcionário");
+        configurarTituloSecao(panelCamposCliente, "Dados do Cliente");
+        configurarTituloSecao(panelCamposFornecedor, "Dados do Fornecedor");
         
         Component conteudoFormulario;
         if (abaInicial < 0) {
@@ -520,8 +543,10 @@ public class TelaUsuario extends JInternalFrame {
             gbcFocado.gridx = 0;
             gbcFocado.gridy = 0;
             gbcFocado.weightx = 1.0;
+            gbcFocado.weighty = 0;
             gbcFocado.fill = GridBagConstraints.HORIZONTAL;
             gbcFocado.anchor = GridBagConstraints.NORTHWEST;
+            gbcFocado.insets = new Insets(0, 0, 10, 0);
             painelFocado.add(panelCamposBasicos, gbcFocado);
 
             if (abaInicial == ABA_FUNCIONARIO) {
@@ -549,8 +574,8 @@ public class TelaUsuario extends JInternalFrame {
         scrollForm.getViewport().setBackground(Color.WHITE);
         
         // Configurar painel de botões com estilo melhor
-        panelBotoes.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        panelBotoes.setBackground(Color.LIGHT_GRAY);
+        panelBotoes.setBorder(BorderFactory.createTitledBorder("Ações"));
+        panelBotoes.setBackground(Color.WHITE);
         panelBotoes.add(btNovo);
         panelBotoes.add(btSalvar);
         panelBotoes.add(btEditar);
@@ -567,9 +592,12 @@ public class TelaUsuario extends JInternalFrame {
         scrollPaneTabela.setBorder(BorderFactory.createTitledBorder("Lista de Usuários"));
         scrollPaneTabela.setPreferredSize(new Dimension(850, 350));
         scrollPaneTabela.setMinimumSize(new Dimension(850, 200));
+        scrollPaneTabela.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         
         // Configurar tamanho da tabela
         tabelaUsuarios.setPreferredScrollableViewportSize(new Dimension(830, 330));
+        tabelaUsuarios.getTableHeader().setBackground(new Color(41, 128, 185));
+        tabelaUsuarios.getTableHeader().setForeground(Color.WHITE);
         
         // Dividir a tela
         JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
@@ -598,6 +626,13 @@ public class TelaUsuario extends JInternalFrame {
         // Centralizar
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         this.setLocation((screenSize.width - this.getWidth()) / 2, (screenSize.height - this.getHeight()) / 2);
+    }
+
+    private void configurarTituloSecao(JPanel painel, String titulo) {
+        painel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createTitledBorder(titulo),
+            BorderFactory.createEmptyBorder(8, 8, 8, 8)
+        ));
     }
 
     private void configurarTamanhoBotoes() {
