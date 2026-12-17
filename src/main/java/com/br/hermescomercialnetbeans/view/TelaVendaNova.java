@@ -12,6 +12,7 @@ import com.br.hermescomercialnetbeans.model.Usuario;
 import com.br.hermescomercialnetbeans.utils.EmissorCupomFiscal;
 import com.br.hermescomercialnetbeans.utils.ResponsiveUI;
 import com.br.hermescomercialnetbeans.utils.FontConfig;
+import com.br.hermescomercialnetbeans.utils.ViewUtils;
 import org.apache.logging.log4j.LogManager;
 
 import javax.swing.*;
@@ -140,18 +141,23 @@ public class TelaVendaNova extends JInternalFrame {
         lblCliente.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         
         // Centro - Produtos
-        txtCodigoBarras = criarCampoTexto("Código de Barras", 15);
-        txtDescricaoProduto = criarCampoTexto("Descrição do Produto", 30);
-        txtQuantidade = criarCampoTexto("1", 8);
-        txtValorUnitario = criarCampoTexto("0,00", 10);
-        txtValorTotal = criarCampoTexto("0,00", 10);
+        txtCodigoBarras = ViewUtils.criarCampoTexto("Código de Barras", 15);
+        txtDescricaoProduto = ViewUtils.criarCampoTexto("Descrição do Produto", 30);
+        txtQuantidade = ViewUtils.criarCampoTexto("1", 8);
+        txtValorUnitario = ViewUtils.criarCampoTexto("0,00", 10);
+        txtValorTotal = ViewUtils.criarCampoTexto("0,00", 10);
         txtValorTotal.setEditable(false);
         
-        btAdicionarItem = criarBotao("Adicionar", COR_SUCESSO);
-        btPesquisarProduto = criarBotao("Pesquisar", COR_PRIMARIA);
+        btAdicionarItem = ViewUtils.criarBotao("Adicionar", COR_SUCESSO);
+        btPesquisarProduto = ViewUtils.criarBotao("Pesquisar", COR_PRIMARIA);
         
         // Tabela de itens
-        modeloTabela = new DefaultTableModel();
+        modeloTabela = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
         modeloTabela.addColumn("Código");
         modeloTabela.addColumn("Descrição");
         modeloTabela.addColumn("Qtd");
@@ -171,8 +177,7 @@ public class TelaVendaNova extends JInternalFrame {
         // Direita - Resumo
         lblSubtotal = new JLabel("Subtotal: R$ 0,00");
         lblSubtotal.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        
-        txtDesconto = criarCampoTexto("0,00", 10);
+        txtDesconto = ViewUtils.criarCampoTexto("0,00", 10);
         
         lblDesconto = new JLabel("Desconto: R$ 0,00");
         lblDesconto.setFont(new Font("Segoe UI", Font.PLAIN, 14));
@@ -181,8 +186,8 @@ public class TelaVendaNova extends JInternalFrame {
         lblTotal.setFont(new Font("Segoe UI", Font.BOLD, 18));
         lblTotal.setForeground(COR_SUCESSO);
         
-        txtValorRecebido = criarCampoTexto("0,00", 10);
-        txtTroco = criarCampoTexto("0,00", 10);
+        txtValorRecebido = ViewUtils.criarCampoTexto("0,00", 10);
+        txtTroco = ViewUtils.criarCampoTexto("0,00", 10);
         txtTroco.setEditable(false);
         
         // Inferior - Pagamento
@@ -192,9 +197,9 @@ public class TelaVendaNova extends JInternalFrame {
         });
         comboFormaPagamento.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         
-        btFinalizarVenda = criarBotao("Finalizar Venda", COR_SUCESSO);
-        btCancelarVenda = criarBotao("Cancelar", COR_PERIGO);
-        btEmitirCupom = criarBotao("Emitir Cupom", COR_PRIMARIA);
+        btFinalizarVenda = ViewUtils.criarBotao("Finalizar Venda", COR_SUCESSO);
+        btCancelarVenda = ViewUtils.criarBotao("Cancelar", COR_PERIGO);
+        btEmitirCupom = ViewUtils.criarBotao("Emitir Cupom", COR_PRIMARIA);
     }
     
     private void configurarLayout() {
@@ -659,35 +664,4 @@ public class TelaVendaNova extends JInternalFrame {
         ));
     }
     
-    private JTextField criarCampoTexto(String placeholder, int columns) {
-        JTextField campo = new JTextField(columns);
-        campo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        campo.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(COR_PRIMARIA, 1),
-            BorderFactory.createEmptyBorder(5, 8, 5, 8)
-        ));
-        return campo;
-    }
-    
-    private JButton criarBotao(String texto, Color cor) {
-        JButton botao = new JButton(texto);
-        botao.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        botao.setForeground(Color.WHITE);
-        botao.setBackground(cor);
-        botao.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
-        botao.setFocusPainted(false);
-        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
-        // Efeito hover
-        botao.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor.brighter());
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor);
-            }
-        });
-        
-        return botao;
-    }
 }

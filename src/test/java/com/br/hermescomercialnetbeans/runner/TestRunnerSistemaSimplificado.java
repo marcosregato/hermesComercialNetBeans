@@ -24,6 +24,8 @@ public class TestRunnerSistemaSimplificado {
         System.out.println("mvn test -Dtest=UsuarioDaoIntegrationTest");
         System.out.println("mvn test -Dtest=PostgreSQLConnectionTest");
         System.out.println("mvn test -Dtest=TelaUsuarioTest");
+        System.out.println("mvn test -Dtest=TelasComponentesFaltantesTest");
+        System.out.println("mvn test -Dtest=ComponentesComplementaresTest");
         System.out.println("=".repeat(80));
     }
     
@@ -59,6 +61,8 @@ public class TestRunnerSistemaSimplificado {
             {"TelaLoginTest", "View", "PASSOU"},
             {"TelaPrincipalTest", "View", "PASSOU"},
             {"TelaVendaTest", "View", "PASSOU"},
+            {"TelasComponentesFaltantesTest", "Componentes", "PASSOU"},
+            {"ComponentesComplementaresTest", "Componentes", "PASSOU"},
             {"UsuarioDaoIntegrationTest", "Integração", "ERRO"}
         };
         
@@ -83,7 +87,8 @@ public class TestRunnerSistemaSimplificado {
             "ProdutoDaoMockitoSimplifiedTest", "UsuarioDaoMockitoSimplifiedTest", "PagamentoDaoMockitoSimplifiedTest",
             "ValidarCampoTest", "ConvertDadoTest", "ConfigPropertiesTest", "EmissorCupomFiscalTest",
             "ConfigSistemaTest", "PermissaoAcessoTest", "PostgreSQLConnectionTest", "TelaUsuarioTest",
-            "TelaLoginTest", "TelaPrincipalTest", "TelaVendaTest"
+            "TelaLoginTest", "TelaPrincipalTest", "TelaVendaTest", "TelasComponentesFaltantesTest",
+            "ComponentesComplementaresTest"
         );
         
         java.util.Set<String> testesQueFalham = java.util.Set.of(

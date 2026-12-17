@@ -2,6 +2,7 @@ package com.br.hermescomercialnetbeans.view;
 
 import org.apache.logging.log4j.LogManager;
 
+import com.br.hermescomercialnetbeans.utils.ViewUtils;
 import javax.swing.*;
 import java.awt.*;
 
@@ -222,9 +223,9 @@ public class TelaConfiguracaoImpressora extends JInternalFrame {
             "Este é um teste para verificar se a impressora está funcionando corretamente.\n" +
             "Verifique se o texto foi impresso corretamente.\n");
         
-        btTestarImpressao = criarBotao("Testar Impressão", COR_PRIMARIA);
-        btTestarCorte = criarBotao("Testar Corte", COR_ADVERTENCIA);
-        btTestarGaveta = criarBotao("Testar Gaveta", COR_SUCESSO);
+        btTestarImpressao = ViewUtils.criarBotao("Testar Impressão", COR_PRIMARIA);
+        btTestarCorte = ViewUtils.criarBotao("Testar Corte", COR_ADVERTENCIA);
+        btTestarGaveta = ViewUtils.criarBotao("Testar Gaveta", COR_SUCESSO);
         
         JPanel panelBotoesTeste = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         panelBotoesTeste.add(btTestarImpressao);
@@ -237,10 +238,10 @@ public class TelaConfiguracaoImpressora extends JInternalFrame {
         panelTeste.add(panelBotoesTeste, BorderLayout.SOUTH);
         
         // Botões principais
-        btSalvar = criarBotao("Salvar Configurações", COR_SUCESSO);
-        btCancelar = criarBotao("Cancelar", Color.GRAY);
-        btDetectar = criarBotao("Detectar Impressoras", COR_PRIMARIA);
-        btRestaurarPadrao = criarBotao("Restaurar Padrão", COR_ADVERTENCIA);
+        btSalvar = ViewUtils.criarBotao("Salvar Configurações", COR_SUCESSO);
+        btCancelar = ViewUtils.criarBotao("Cancelar", Color.GRAY);
+        btDetectar = ViewUtils.criarBotao("Detectar Impressoras", COR_PRIMARIA);
+        btRestaurarPadrao = ViewUtils.criarBotao("Restaurar Padrão", COR_ADVERTENCIA);
         
         // Adicionar componentes ao painel de tipo
         panelTipoImpressora.setBorder(BorderFactory.createTitledBorder("Tipo de Impressora"));
@@ -589,25 +590,4 @@ public class TelaConfiguracaoImpressora extends JInternalFrame {
         }
     }
     
-    private JButton criarBotao(String texto, Color cor) {
-        JButton botao = new JButton(texto);
-        botao.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        botao.setForeground(Color.WHITE);
-        botao.setBackground(cor);
-        botao.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
-        botao.setFocusPainted(false);
-        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
-        // Efeito hover
-        botao.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor.brighter());
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor);
-            }
-        });
-        
-        return botao;
-    }
 }

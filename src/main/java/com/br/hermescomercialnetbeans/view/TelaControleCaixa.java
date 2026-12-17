@@ -3,19 +3,21 @@ package com.br.hermescomercialnetbeans.view;
 import com.br.hermescomercialnetbeans.dao.MovimentoCaixaDao;
 import com.br.hermescomercialnetbeans.model.MovimentoCaixa;
 import com.br.hermescomercialnetbeans.model.Usuario;
+import java.awt.Color;
 import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
 import javax.swing.table.DefaultTableModel;
 
 public class TelaControleCaixa extends javax.swing.JInternalFrame {
 
     private DefaultTableModel modeloMovimentos;
-    private MovimentoCaixaDao movimentoDao = new MovimentoCaixaDao();
-    private Usuario usuarioLogado;
-    private MovimentoCaixa caixaAberto;
+    private transient MovimentoCaixaDao movimentoDao;
+    private transient Usuario usuarioLogado;
 
     public TelaControleCaixa() {
         initComponents();
+        this.movimentoDao = new MovimentoCaixaDao();
         configurarTabela();
         carregarMovimentos();
         verificarCaixaAberto();
@@ -24,6 +26,7 @@ public class TelaControleCaixa extends javax.swing.JInternalFrame {
     public TelaControleCaixa(Usuario usuario) {
         this.usuarioLogado = usuario;
         initComponents();
+        this.movimentoDao = new MovimentoCaixaDao();
         configurarTabela();
         carregarMovimentos();
         verificarCaixaAberto();
@@ -56,7 +59,7 @@ public class TelaControleCaixa extends javax.swing.JInternalFrame {
     private void verificarCaixaAberto() {
         List<MovimentoCaixa> caixasAbertos = movimentoDao.buscarMovimentosAbertos();
         if (!caixasAbertos.isEmpty()) {
-            caixaAberto = caixasAbertos.get(0);
+            MovimentoCaixa caixaAberto = caixasAbertos.get(0);
             btAbrirCaixa.setEnabled(false);
             btFecharCaixa.setEnabled(true);
             btSangria.setEnabled(true);
@@ -64,7 +67,6 @@ public class TelaControleCaixa extends javax.swing.JInternalFrame {
             lblStatusCaixa.setText("CAIXA ABERTO - ID: " + caixaAberto.getId());
             lblStatusCaixa.setForeground(new java.awt.Color(0, 128, 0));
         } else {
-            caixaAberto = null;
             btAbrirCaixa.setEnabled(true);
             btFecharCaixa.setEnabled(false);
             btSangria.setEnabled(false);
@@ -293,7 +295,7 @@ public class TelaControleCaixa extends javax.swing.JInternalFrame {
         jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
         btAbrirCaixa.setBackground(new java.awt.Color(0, 153, 51));
-        btAbrirCaixa.setForeground(new java.awt.Color(255, 255, 255));
+        btAbrirCaixa.setForeground(Color.DARK_GRAY);
         btAbrirCaixa.setText("Abrir Caixa");
         btAbrirCaixa.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -302,7 +304,7 @@ public class TelaControleCaixa extends javax.swing.JInternalFrame {
         });
 
         btFecharCaixa.setBackground(new java.awt.Color(255, 0, 0));
-        btFecharCaixa.setForeground(new java.awt.Color(255, 255, 255));
+        btFecharCaixa.setForeground(Color.DARK_GRAY);
         btFecharCaixa.setText("Fechar Caixa");
         btFecharCaixa.setEnabled(false);
         btFecharCaixa.addActionListener(new java.awt.event.ActionListener() {
@@ -312,6 +314,7 @@ public class TelaControleCaixa extends javax.swing.JInternalFrame {
         });
 
         btSangria.setBackground(new java.awt.Color(255, 153, 0));
+        btSangria.setForeground(Color.DARK_GRAY);
         btSangria.setText("Sangria");
         btSangria.setEnabled(false);
         btSangria.addActionListener(new java.awt.event.ActionListener() {
@@ -321,7 +324,7 @@ public class TelaControleCaixa extends javax.swing.JInternalFrame {
         });
 
         btSuprimento.setBackground(new java.awt.Color(0, 102, 204));
-        btSuprimento.setForeground(new java.awt.Color(255, 255, 255));
+        btSuprimento.setForeground(Color.DARK_GRAY);
         btSuprimento.setText("Suprimento");
         btSuprimento.setEnabled(false);
         btSuprimento.addActionListener(new java.awt.event.ActionListener() {
@@ -331,6 +334,7 @@ public class TelaControleCaixa extends javax.swing.JInternalFrame {
         });
 
         btAtualizar.setText("Atualizar");
+        btAtualizar.setForeground(Color.DARK_GRAY);
         btAtualizar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btAtualizarActionPerformed(evt);
@@ -374,8 +378,15 @@ public class TelaControleCaixa extends javax.swing.JInternalFrame {
             new String [] {
                 "Data/Hora", "Usuário", "Tipo", "Valor", "Saldo", "Descrição"
             }
-        ));
+        ) {
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return false;
+            }
+        });
         jScrollPane1.setViewportView(tabelaMovimentos);
+        jScrollPane1.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        jScrollPane1.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);

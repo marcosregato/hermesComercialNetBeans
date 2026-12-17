@@ -2,6 +2,7 @@ package com.br.hermescomercialnetbeans.view;
 
 import com.br.hermescomercialnetbeans.model.Usuario;
 import com.br.hermescomercialnetbeans.dao.UsuarioDao;
+import com.br.hermescomercialnetbeans.utils.ViewUtils;
 import org.apache.logging.log4j.LogManager;
 
 import javax.swing.*;
@@ -9,6 +10,8 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 /**
@@ -18,6 +21,11 @@ import java.util.List;
  * @author marcos
  */
 public class TelaUsuario extends JInternalFrame {
+
+    public static final int ABA_DADOS_BASICOS = 0;
+    public static final int ABA_FUNCIONARIO = 1;
+    public static final int ABA_CLIENTE = 2;
+    public static final int ABA_FORNECEDOR = 3;
     
     private static final org.apache.logging.log4j.Logger logger = LogManager.getLogger(TelaUsuario.class);
     
@@ -102,14 +110,35 @@ public class TelaUsuario extends JInternalFrame {
     private UsuarioDao usuarioDao;
     private DefaultTableModel modeloTabela;
     private Usuario usuarioSelecionado;
+    private final int abaInicial;
     
     public TelaUsuario() {
-        super("Gerenciamento de Usuários");
+        this(-1);
+    }
+
+    public TelaUsuario(int abaInicial) {
+        super(tituloTela(abaInicial));
+        this.abaInicial = abaInicial;
         this.usuarioDao = new UsuarioDao();
         inicializarComponentes();
         configurarLayout();
         configurarEventos();
         carregarUsuarios();
+    }
+
+    private static String tituloTela(int abaInicial) {
+        switch (abaInicial) {
+            case ABA_DADOS_BASICOS:
+                return "Usuários - Dados Básicos";
+            case ABA_FUNCIONARIO:
+                return "Usuários - Funcionário";
+            case ABA_CLIENTE:
+                return "Usuários - Cliente";
+            case ABA_FORNECEDOR:
+                return "Usuários - Fornecedor";
+            default:
+                return "Gerenciamento de Usuários";
+        }
     }
     
     private void inicializarComponentes() {
@@ -137,11 +166,13 @@ public class TelaUsuario extends JInternalFrame {
         txtDepartamento = new JTextField(20);
         txtSalario = new JTextField(15);
         txtDataAdmissao = new JTextField(15);
+        txtDataAdmissao.setToolTipText("Formato: AAAA-MM-DD");
         txtDataDemissao = new JTextField(15);
         
         // Campos de Cliente
         txtCpf = new JTextField(15);
         txtDataNascimento = new JTextField(15);
+        txtDataNascimento.setToolTipText("Formato: AAAA-MM-DD");
         txtTelefone = new JTextField(20);
         txtEndereco = new JTextField(40);
         txtBairro = new JTextField(20);
@@ -163,13 +194,14 @@ public class TelaUsuario extends JInternalFrame {
         txtPrazoEntrega = new JTextField(10);
         
         // Botões coloridos
-        btNovo = criarBotao("Novo", COR_SUCESSO);
-        btSalvar = criarBotao("Salvar", COR_PRIMARIA);
-        btEditar = criarBotao("Editar", COR_SECUNDARIA);
-        btExcluir = criarBotao("Excluir", COR_PERIGO);
-        btCancelar = criarBotao("Cancelar", Color.GRAY);
-        btLimpar = criarBotao("Limpar", Color.ORANGE);
-        btBuscar = criarBotao("Buscar", COR_PRIMARIA);
+        btNovo = ViewUtils.criarBotao("Novo", COR_SUCESSO);
+        btSalvar = ViewUtils.criarBotao("Salvar", COR_PRIMARIA);
+        btEditar = ViewUtils.criarBotao("Editar", COR_SECUNDARIA);
+        btExcluir = ViewUtils.criarBotao("Excluir", COR_PERIGO);
+        btCancelar = ViewUtils.criarBotao("Cancelar", Color.GRAY);
+        btLimpar = ViewUtils.criarBotao("Limpar", Color.ORANGE);
+        btBuscar = ViewUtils.criarBotao("Buscar", COR_PRIMARIA);
+        configurarTamanhoBotoes();
         
         // Filtros
         txtFiltroNome = new JTextField(20);
@@ -179,7 +211,12 @@ public class TelaUsuario extends JInternalFrame {
         chkFiltroAtivos.setSelected(true);
         
         // Tabela
-        modeloTabela = new DefaultTableModel();
+        modeloTabela = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
         modeloTabela.addColumn("ID");
         modeloTabela.addColumn("Nome");
         modeloTabela.addColumn("Login");
@@ -188,10 +225,14 @@ public class TelaUsuario extends JInternalFrame {
         modeloTabela.addColumn("Ativo");
         
         tabelaUsuarios = new JTable(modeloTabela);
+        tabelaUsuarios.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        tabelaUsuarios.setRowHeight(24);
+        tabelaUsuarios.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
         scrollPaneTabela = new JScrollPane(tabelaUsuarios);
         
         // TabbedPane para campos específicos
         tabbedPaneCampos = new JTabbedPane();
+        tabbedPaneCampos.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         panelCamposBasicos = new JPanel(new GridLayout(0, 2, 5, 5));
         panelCamposFuncionario = new JPanel(new GridLayout(0, 2, 5, 5));
         panelCamposCliente = new JPanel(new GridLayout(0, 2, 5, 5));
@@ -309,15 +350,17 @@ public class TelaUsuario extends JInternalFrame {
         // Configurar campos de Cliente com GridBagLayout
         panelCamposCliente.setLayout(new GridBagLayout());
         GridBagConstraints gbcCli = new GridBagConstraints();
-        gbcCli.insets = new Insets(3, 5, 3, 5);
+        gbcCli.insets = new Insets(5, 5, 5, 5);
         gbcCli.fill = GridBagConstraints.HORIZONTAL;
         
         gbcCli.gridx = 0; gbcCli.gridy = 0;
         gbcCli.weightx = 0;
         panelCamposCliente.add(new JLabel("CPF:"), gbcCli);
         gbcCli.gridx = 1;
+        gbcCli.weightx = 1.0;
         panelCamposCliente.add(txtCpf, gbcCli);
         gbcCli.gridx = 2;
+        gbcCli.weightx = 0;
         panelCamposCliente.add(new JLabel("Data Nascimento:"), gbcCli);
         gbcCli.gridx = 3;
         gbcCli.weightx = 1.0;
@@ -327,26 +370,32 @@ public class TelaUsuario extends JInternalFrame {
         gbcCli.weightx = 0;
         panelCamposCliente.add(new JLabel("Telefone:"), gbcCli);
         gbcCli.gridx = 1;
+        gbcCli.weightx = 1.0;
         panelCamposCliente.add(txtTelefone, gbcCli);
         gbcCli.gridx = 2;
+        gbcCli.weightx = 0;
         panelCamposCliente.add(new JLabel("CEP:"), gbcCli);
         gbcCli.gridx = 3;
+        gbcCli.weightx = 1.0;
         panelCamposCliente.add(txtCep, gbcCli);
         
         gbcCli.gridx = 0; gbcCli.gridy = 2;
         gbcCli.gridwidth = 4;
         gbcCli.weightx = 1.0;
         panelCamposCliente.add(new JLabel("Endereço:"), gbcCli);
-        gbcCli.gridx = 0; gbcCli.gridy = 3;
+        
+        gbcCli.gridy = 3;
         panelCamposCliente.add(txtEndereco, gbcCli);
         
-        gbcCli.gridx = 0; gbcCli.gridy = 4;
+        gbcCli.gridy = 4;
         gbcCli.gridwidth = 1;
         gbcCli.weightx = 0;
         panelCamposCliente.add(new JLabel("Bairro:"), gbcCli);
         gbcCli.gridx = 1;
+        gbcCli.weightx = 1.0;
         panelCamposCliente.add(txtBairro, gbcCli);
         gbcCli.gridx = 2;
+        gbcCli.weightx = 0;
         panelCamposCliente.add(new JLabel("Cidade:"), gbcCli);
         gbcCli.gridx = 3;
         gbcCli.weightx = 1.0;
@@ -356,31 +405,40 @@ public class TelaUsuario extends JInternalFrame {
         gbcCli.weightx = 0;
         panelCamposCliente.add(new JLabel("Estado:"), gbcCli);
         gbcCli.gridx = 1;
+        gbcCli.weightx = 1.0;
         panelCamposCliente.add(txtEstado, gbcCli);
         gbcCli.gridx = 2;
+        gbcCli.weightx = 0;
         panelCamposCliente.add(new JLabel("Limite Crédito:"), gbcCli);
         gbcCli.gridx = 3;
+        gbcCli.weightx = 1.0;
         panelCamposCliente.add(txtLimiteCredito, gbcCli);
         
         gbcCli.gridx = 0; gbcCli.gridy = 6;
         gbcCli.gridwidth = 2;
+        gbcCli.weightx = 0;
         panelCamposCliente.add(new JLabel("Pontos Fidelidade:"), gbcCli);
         gbcCli.gridx = 2;
         gbcCli.gridwidth = 2;
+        gbcCli.weightx = 1.0;
         panelCamposCliente.add(txtPontosFidelidade, gbcCli);
+        
+        gbcCli.gridwidth = 1;
         
         // Configurar campos de Fornecedor com GridBagLayout
         panelCamposFornecedor.setLayout(new GridBagLayout());
         GridBagConstraints gbcForn = new GridBagConstraints();
-        gbcForn.insets = new Insets(3, 5, 3, 5);
+        gbcForn.insets = new Insets(5, 5, 5, 5);
         gbcForn.fill = GridBagConstraints.HORIZONTAL;
         
         gbcForn.gridx = 0; gbcForn.gridy = 0;
         gbcForn.weightx = 0;
         panelCamposFornecedor.add(new JLabel("CNPJ:"), gbcForn);
         gbcForn.gridx = 1;
+        gbcForn.weightx = 1.0;
         panelCamposFornecedor.add(txtCnpj, gbcForn);
         gbcForn.gridx = 2;
+        gbcForn.weightx = 0;
         panelCamposFornecedor.add(new JLabel("Razão Social:"), gbcForn);
         gbcForn.gridx = 3;
         gbcForn.weightx = 1.0;
@@ -391,14 +449,18 @@ public class TelaUsuario extends JInternalFrame {
         panelCamposFornecedor.add(new JLabel("Nome Fantasia:"), gbcForn);
         gbcForn.gridx = 1;
         gbcForn.gridwidth = 3;
+        gbcForn.weightx = 1.0;
         panelCamposFornecedor.add(txtNomeFantasia, gbcForn);
         
         gbcForn.gridx = 0; gbcForn.gridy = 2;
         gbcForn.gridwidth = 1;
+        gbcForn.weightx = 0;
         panelCamposFornecedor.add(new JLabel("Inscrição Estadual:"), gbcForn);
         gbcForn.gridx = 1;
+        gbcForn.weightx = 1.0;
         panelCamposFornecedor.add(txtInscricaoEstadual, gbcForn);
         gbcForn.gridx = 2;
+        gbcForn.weightx = 0;
         panelCamposFornecedor.add(new JLabel("Telefone Contato:"), gbcForn);
         gbcForn.gridx = 3;
         gbcForn.weightx = 1.0;
@@ -408,36 +470,83 @@ public class TelaUsuario extends JInternalFrame {
         gbcForn.gridwidth = 4;
         gbcForn.weightx = 1.0;
         panelCamposFornecedor.add(new JLabel("Email Contato:"), gbcForn);
-        gbcForn.gridx = 0; gbcForn.gridy = 4;
+        
+        gbcForn.gridy = 4;
         panelCamposFornecedor.add(txtEmailContato, gbcForn);
         
-        gbcForn.gridx = 0; gbcForn.gridy = 5;
-        gbcForn.gridwidth = 4;
-        gbcForn.weightx = 1.0;
+        gbcForn.gridy = 5;
         panelCamposFornecedor.add(new JLabel("Endereço:"), gbcForn);
-        gbcForn.gridx = 0; gbcForn.gridy = 6;
+        
+        gbcForn.gridy = 6;
         panelCamposFornecedor.add(txtEnderecoFornecedor, gbcForn);
         
-        gbcForn.gridx = 0; gbcForn.gridy = 7;
+        gbcForn.gridy = 7;
         gbcForn.gridwidth = 2;
         gbcForn.weightx = 0;
         panelCamposFornecedor.add(new JLabel("Condições Pagamento:"), gbcForn);
         gbcForn.gridx = 2;
+        gbcForn.gridwidth = 1;
         panelCamposFornecedor.add(new JLabel("Prazo Entrega (dias):"), gbcForn);
         gbcForn.gridx = 3;
         gbcForn.weightx = 1.0;
         panelCamposFornecedor.add(txtPrazoEntrega, gbcForn);
         
         gbcForn.gridx = 0; gbcForn.gridy = 8;
-        gbcForn.gridx = 1;
-        gbcForn.gridwidth = 3;
+        gbcForn.gridwidth = 4;
+        gbcForn.weightx = 1.0;
         panelCamposFornecedor.add(txtCondicoesPagamento, gbcForn);
         
-        // Adicionar abas ao TabbedPane
-        tabbedPaneCampos.addTab("Dados Básicos", panelCamposBasicos);
-        tabbedPaneCampos.addTab("Funcionário", panelCamposFuncionario);
-        tabbedPaneCampos.addTab("Cliente", panelCamposCliente);
-        tabbedPaneCampos.addTab("Fornecedor", panelCamposFornecedor);
+        // Bordas internas para as abas do formulário
+        panelCamposBasicos.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        panelCamposFuncionario.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        panelCamposCliente.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        panelCamposFornecedor.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        
+        Component conteudoFormulario;
+        if (abaInicial < 0) {
+            tabbedPaneCampos.addTab("Dados Básicos", panelCamposBasicos);
+            tabbedPaneCampos.addTab("Funcionário", panelCamposFuncionario);
+            tabbedPaneCampos.addTab("Cliente", panelCamposCliente);
+            tabbedPaneCampos.addTab("Fornecedor", panelCamposFornecedor);
+            tabbedPaneCampos.setTabPlacement(JTabbedPane.TOP);
+            tabbedPaneCampos.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
+            tabbedPaneCampos.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+            conteudoFormulario = tabbedPaneCampos;
+        } else {
+            JPanel painelFocado = new JPanel(new GridBagLayout());
+            painelFocado.setBackground(Color.WHITE);
+            painelFocado.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+            GridBagConstraints gbcFocado = new GridBagConstraints();
+            gbcFocado.gridx = 0;
+            gbcFocado.gridy = 0;
+            gbcFocado.weightx = 1.0;
+            gbcFocado.fill = GridBagConstraints.HORIZONTAL;
+            gbcFocado.anchor = GridBagConstraints.NORTHWEST;
+            painelFocado.add(panelCamposBasicos, gbcFocado);
+
+            if (abaInicial == ABA_FUNCIONARIO) {
+                gbcFocado.gridy = 1;
+                painelFocado.add(panelCamposFuncionario, gbcFocado);
+                comboTipoUsuario.setSelectedItem(Usuario.TIPO_FUNCIONARIO);
+            } else if (abaInicial == ABA_CLIENTE) {
+                gbcFocado.gridy = 1;
+                painelFocado.add(panelCamposCliente, gbcFocado);
+                comboTipoUsuario.setSelectedItem(Usuario.TIPO_CLIENTE);
+            } else if (abaInicial == ABA_FORNECEDOR) {
+                gbcFocado.gridy = 1;
+                painelFocado.add(panelCamposFornecedor, gbcFocado);
+                comboTipoUsuario.setSelectedItem(Usuario.TIPO_FORNECEDOR);
+            }
+
+            comboTipoUsuario.setEnabled(abaInicial < 0 || abaInicial == ABA_DADOS_BASICOS);
+            conteudoFormulario = painelFocado;
+        }
+
+        JScrollPane scrollForm = new JScrollPane(conteudoFormulario);
+        scrollForm.setBorder(BorderFactory.createEmptyBorder());
+        scrollForm.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrollForm.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollForm.getViewport().setBackground(Color.WHITE);
         
         // Configurar painel de botões com estilo melhor
         panelBotoes.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -451,14 +560,13 @@ public class TelaUsuario extends JInternalFrame {
         
         // Configurar painel do formulário com borda
         panelFormulario.setBorder(BorderFactory.createTitledBorder("Dados do Usuário"));
-        panelFormulario.add(tabbedPaneCampos, BorderLayout.CENTER);
+        panelFormulario.add(scrollForm, BorderLayout.CENTER);
         panelFormulario.add(panelBotoes, BorderLayout.SOUTH);
         
-        // Configurar tabela com borda e tamanho fixo
+        // Configurar tabela com borda e tamanho preferencial
         scrollPaneTabela.setBorder(BorderFactory.createTitledBorder("Lista de Usuários"));
         scrollPaneTabela.setPreferredSize(new Dimension(850, 350));
-        scrollPaneTabela.setMinimumSize(new Dimension(850, 350));
-        scrollPaneTabela.setMaximumSize(new Dimension(850, 350));
+        scrollPaneTabela.setMinimumSize(new Dimension(850, 200));
         
         // Configurar tamanho da tabela
         tabelaUsuarios.setPreferredScrollableViewportSize(new Dimension(830, 330));
@@ -467,9 +575,9 @@ public class TelaUsuario extends JInternalFrame {
         JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
         splitPane.setTopComponent(panelFormulario);
         splitPane.setBottomComponent(scrollPaneTabela);
-        splitPane.setDividerLocation(380);
         splitPane.setResizeWeight(0.65);
-        splitPane.setEnabled(false); // Desabilitar redimensionamento para manter fixo
+        splitPane.setContinuousLayout(true);
+        splitPane.setDividerLocation(0.65);
         
         // Adicionar tudo ao painel principal
         panelPrincipal.add(panelFiltros, BorderLayout.NORTH);
@@ -478,7 +586,10 @@ public class TelaUsuario extends JInternalFrame {
         
         // Configurar o frame
         this.setContentPane(panelPrincipal);
-        this.setSize(900, 600);
+        configurarEstiloComponentes();
+        this.setMinimumSize(new Dimension(800, 560));
+        this.setPreferredSize(new Dimension(900, 600));
+        this.pack();
         this.setClosable(true);
         this.setMaximizable(true);
         this.setIconifiable(true);
@@ -487,6 +598,80 @@ public class TelaUsuario extends JInternalFrame {
         // Centralizar
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         this.setLocation((screenSize.width - this.getWidth()) / 2, (screenSize.height - this.getHeight()) / 2);
+    }
+
+    private void configurarTamanhoBotoes() {
+        JButton[] botoes = {
+            btNovo, btSalvar, btEditar, btExcluir,
+            btCancelar, btLimpar, btBuscar
+        };
+
+        for (JButton botao : botoes) {
+            botao.setFont(new Font("Segoe UI", Font.BOLD, 12));
+            FontMetrics metricas = botao.getFontMetrics(botao.getFont());
+            int largura = Math.max(112, metricas.stringWidth(botao.getText()) + 32);
+            int altura = Math.max(36, metricas.getHeight() + 12);
+            Dimension tamanho = new Dimension(largura, altura);
+            botao.setPreferredSize(tamanho);
+            botao.setMinimumSize(tamanho);
+        }
+    }
+
+    private void configurarEstiloComponentes() {
+        JTextField[] campos = {
+            txtId, txtNome, txtLogin, txtSenha, txtEmail, txtCargo,
+            txtMatricula, txtDepartamento, txtSalario, txtDataAdmissao, txtDataDemissao,
+            txtCpf, txtDataNascimento, txtTelefone, txtEndereco, txtBairro, txtCidade,
+            txtEstado, txtCep, txtLimiteCredito, txtPontosFidelidade, txtCnpj,
+            txtRazaoSocial, txtNomeFantasia, txtInscricaoEstadual, txtTelefoneContato,
+            txtEmailContato, txtEnderecoFornecedor, txtCondicoesPagamento, txtPrazoEntrega,
+            txtFiltroNome, txtFiltroCpfCnpj
+        };
+
+        for (JTextField campo : campos) {
+            campo.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            int largura = campo == txtEndereco || campo == txtEnderecoFornecedor
+                || campo == txtEmail || campo == txtEmailContato
+                || campo == txtCondicoesPagamento
+                ? 220 : 150;
+            Dimension tamanho = new Dimension(largura, 28);
+            campo.setPreferredSize(tamanho);
+            campo.setMinimumSize(new Dimension(100, 28));
+        }
+
+        JComboBox<?>[] combos = {
+            comboNivelAcesso, comboTipoUsuario, comboFiltroTipo
+        };
+
+        for (JComboBox<?> combo : combos) {
+            combo.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            Dimension tamanho = new Dimension(combo.getPreferredSize().width, 28);
+            combo.setPreferredSize(tamanho);
+            combo.setMinimumSize(new Dimension(110, 28));
+        }
+
+        chkAtivo.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        chkFiltroAtivos.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+
+        JPanel[] paineisCampos = {
+            panelCamposBasicos, panelCamposFuncionario,
+            panelCamposCliente, panelCamposFornecedor
+        };
+        int[] alturas = {240, 150, 300, 360};
+
+        for (int i = 0; i < paineisCampos.length; i++) {
+            JPanel painel = paineisCampos[i];
+            painel.setPreferredSize(new Dimension(760, alturas[i]));
+            painel.setMinimumSize(new Dimension(650, alturas[i]));
+            painel.setMaximumSize(new Dimension(760, alturas[i]));
+
+            for (Component componente : painel.getComponents()) {
+                if (componente instanceof JLabel label) {
+                    label.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+                    label.setPreferredSize(new Dimension(label.getPreferredSize().width, 24));
+                }
+            }
+        }
     }
     
     private void configurarEventos() {
@@ -517,14 +702,17 @@ public class TelaUsuario extends JInternalFrame {
     }
     
     private void atualizarAbasPorTipo() {
+        if (abaInicial >= 0) {
+            String tipoFocado = tipoUsuarioFocado();
+            if (tipoFocado != null) {
+                comboTipoUsuario.setSelectedItem(tipoFocado);
+            }
+            return;
+        }
+
         String tipo = (String) comboTipoUsuario.getSelectedItem();
         
-        // Habilitar/desabilitar abas baseadas no tipo
-        tabbedPaneCampos.setEnabledAt(1, Usuario.TIPO_FUNCIONARIO.equals(tipo)); // Funcionário
-        tabbedPaneCampos.setEnabledAt(2, Usuario.TIPO_CLIENTE.equals(tipo)); // Cliente
-        tabbedPaneCampos.setEnabledAt(3, Usuario.TIPO_FORNECEDOR.equals(tipo)); // Fornecedor
-        
-        // Limpar campos das abas desabilitadas
+        // Limpar campos das abas que não correspondem ao tipo atual
         if (!Usuario.TIPO_FUNCIONARIO.equals(tipo)) {
             limparCamposFuncionario();
         }
@@ -533,6 +721,25 @@ public class TelaUsuario extends JInternalFrame {
         }
         if (!Usuario.TIPO_FORNECEDOR.equals(tipo)) {
             limparCamposFornecedor();
+        }
+
+        // Habilitar apenas as abas compatíveis com o tipo de usuário.
+        boolean funcionario = Usuario.TIPO_FUNCIONARIO.equals(tipo);
+        boolean cliente = Usuario.TIPO_CLIENTE.equals(tipo);
+        boolean fornecedor = Usuario.TIPO_FORNECEDOR.equals(tipo);
+        tabbedPaneCampos.setEnabledAt(0, true);
+        tabbedPaneCampos.setEnabledAt(1, true);
+        tabbedPaneCampos.setEnabledAt(2, true);
+        tabbedPaneCampos.setEnabledAt(3, true);
+
+        if (funcionario) {
+            selecionarAba(1);
+        } else if (cliente) {
+            selecionarAba(2);
+        } else if (fornecedor) {
+            selecionarAba(3);
+        } else {
+            selecionarAba(0);
         }
     }
     
@@ -719,7 +926,7 @@ public class TelaUsuario extends JInternalFrame {
                 }
             }
             
-            atualizarTabela(usuarios);
+            atualizarTabela(filtrarPorTipoFocado(usuarios));
             
         } catch (Exception e) {
             logger.error("Erro ao buscar usuários: " + e.getMessage(), e);
@@ -733,12 +940,39 @@ public class TelaUsuario extends JInternalFrame {
     
     private void carregarUsuarios() {
         try {
-            List<Usuario> usuarios = usuarioDao.listar();
+            String tipoFocado = tipoUsuarioFocado();
+            List<Usuario> usuarios = tipoFocado != null
+                ? usuarioDao.buscarPorTipo(tipoFocado)
+                : usuarioDao.listar();
             atualizarTabela(usuarios);
         } catch (Exception e) {
             logger.error("Erro ao carregar usuários: " + e.getMessage(), e);
             JOptionPane.showMessageDialog(this, "Erro ao carregar usuários: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private String tipoUsuarioFocado() {
+        if (abaInicial == ABA_FUNCIONARIO) {
+            return Usuario.TIPO_FUNCIONARIO;
+        }
+        if (abaInicial == ABA_CLIENTE) {
+            return Usuario.TIPO_CLIENTE;
+        }
+        if (abaInicial == ABA_FORNECEDOR) {
+            return Usuario.TIPO_FORNECEDOR;
+        }
+        return null;
+    }
+
+    private List<Usuario> filtrarPorTipoFocado(List<Usuario> usuarios) {
+        String tipoFocado = tipoUsuarioFocado();
+        if (tipoFocado == null) {
+            return usuarios;
+        }
+
+        return usuarios.stream()
+            .filter(usuario -> tipoFocado.equals(usuario.getTipoUsuario()))
+            .toList();
     }
     
     private void atualizarTabela(List<Usuario> usuarios) {
@@ -773,29 +1007,60 @@ public class TelaUsuario extends JInternalFrame {
         String tipo = (String) comboTipoUsuario.getSelectedItem();
         
         if (Usuario.TIPO_FUNCIONARIO.equals(tipo)) {
+            if (!validarDataIso(txtDataAdmissao, "Data de admissão")) {
+                return false;
+            }
             if (txtMatricula.getText().trim().isEmpty()) {
                 JOptionPane.showMessageDialog(this, "A matrícula é obrigatória para funcionários.", "Validação", JOptionPane.WARNING_MESSAGE);
-                tabbedPaneCampos.setSelectedIndex(1);
+                selecionarAba(1);
                 txtMatricula.requestFocus();
                 return false;
             }
         } else if (Usuario.TIPO_CLIENTE.equals(tipo)) {
+            if (!validarDataIso(txtDataNascimento, "Data de nascimento")) {
+                return false;
+            }
             if (txtCpf.getText().trim().isEmpty()) {
                 JOptionPane.showMessageDialog(this, "O CPF é obrigatório para clientes.", "Validação", JOptionPane.WARNING_MESSAGE);
-                tabbedPaneCampos.setSelectedIndex(2);
+                selecionarAba(2);
                 txtCpf.requestFocus();
                 return false;
             }
         } else if (Usuario.TIPO_FORNECEDOR.equals(tipo)) {
             if (txtCnpj.getText().trim().isEmpty()) {
                 JOptionPane.showMessageDialog(this, "O CNPJ é obrigatório para fornecedores.", "Validação", JOptionPane.WARNING_MESSAGE);
-                tabbedPaneCampos.setSelectedIndex(3);
+                selecionarAba(3);
                 txtCnpj.requestFocus();
                 return false;
             }
         }
         
         return true;
+    }
+
+    private boolean validarDataIso(JTextField campo, String nomeCampo) {
+        String valor = campo.getText().trim();
+        if (valor.isEmpty()) {
+            return true;
+        }
+
+        try {
+            LocalDate.parse(valor);
+            return true;
+        } catch (DateTimeParseException e) {
+            JOptionPane.showMessageDialog(this,
+                nomeCampo + " inválida. Use o formato AAAA-MM-DD.",
+                "Validação",
+                JOptionPane.WARNING_MESSAGE);
+            campo.requestFocus();
+            return false;
+        }
+    }
+
+    private void selecionarAba(int indice) {
+        if (indice >= 0 && indice < tabbedPaneCampos.getTabCount()) {
+            tabbedPaneCampos.setSelectedIndex(indice);
+        }
     }
     
     private Usuario criarUsuarioDoFormulario() {
@@ -830,7 +1095,9 @@ public class TelaUsuario extends JInternalFrame {
         } catch (NumberFormatException e) {
             usuario.setSalario(null);
         }
-        usuario.setDataAdmissao(txtDataAdmissao.getText().trim().isEmpty() ? null : java.time.LocalDateTime.parse(txtDataAdmissao.getText() + "T00:00:00"));
+        usuario.setDataAdmissao(txtDataAdmissao.getText().trim().isEmpty()
+            ? null
+            : LocalDate.parse(txtDataAdmissao.getText().trim()).atStartOfDay());
         usuario.setDataDemissao(txtDataDemissao.getText().trim().isEmpty() ? null : txtDataDemissao.getText().trim());
         
         // Campos específicos de Cliente
@@ -912,25 +1179,4 @@ public class TelaUsuario extends JInternalFrame {
         atualizarAbasPorTipo();
     }
     
-    private JButton criarBotao(String texto, Color cor) {
-        JButton botao = new JButton(texto);
-        botao.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        botao.setForeground(Color.WHITE);
-        botao.setBackground(cor);
-        botao.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
-        botao.setFocusPainted(false);
-        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
-        // Efeito hover
-        botao.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor.brighter());
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor);
-            }
-        });
-        
-        return botao;
-    }
 }

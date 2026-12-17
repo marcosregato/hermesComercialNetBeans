@@ -2,7 +2,7 @@ package com.br.hermescomercialnetbeans.view;
 
 import com.br.hermescomercialnetbeans.dao.ProdutoDao;
 import com.br.hermescomercialnetbeans.model.Produto;
-import com.br.hermescomercialnetbeans.utils.ResponsiveUI;
+import com.br.hermescomercialnetbeans.utils.ViewUtils;
 import org.apache.logging.log4j.LogManager;
 
 import javax.swing.*;
@@ -87,12 +87,9 @@ public class TelaEstoque extends JInternalFrame {
         configurarEventos();
         carregarEstoque();
         
-        // Aplicar design responsivo
-        ResponsiveUI.makeResponsive(this);
-        
         // Configurar tamanho mínimo e preferido
-        setMinimumSize(new Dimension(900, 700));
-        setPreferredSize(new Dimension(1200, 800));
+        setMinimumSize(new Dimension(800, 560));
+        setPreferredSize(new Dimension(1000, 700));
         pack();
     }
     
@@ -104,50 +101,56 @@ public class TelaEstoque extends JInternalFrame {
         panelBotoes = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
         
         // Filtros
-        txtPesquisa = criarCampoTexto("Pesquisar produto...", 25);
+        txtPesquisa = ViewUtils.criarCampoTexto("Pesquisar produto...", 25);
         comboCategoria = new JComboBox<>(new String[]{
             "Todas", "Alimentos", "Bebidas", "Limpeza", "Eletrônicos", "Vestuário", "Outros"
         });
-        comboCategoria.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        comboCategoria.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         
         comboStatus = new JComboBox<>(new String[]{
             "Todos", "Ativos", "Inativos"
         });
-        comboStatus.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        comboStatus.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         
         chkEstoqueBaixo = new JCheckBox("Estoque Baixo (< 10)");
-        chkEstoqueBaixo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        chkEstoqueBaixo.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         chkEstoqueBaixo.setOpaque(false);
         
-        btPesquisar = criarBotao("Pesquisar", COR_PRIMARIA);
-        btLimpar = criarBotao("Limpar", Color.GRAY);
+        btPesquisar = ViewUtils.criarBotao("Pesquisar", COR_PRIMARIA);
+        btLimpar = ViewUtils.criarBotao("Limpar", Color.GRAY);
         
         // Estatísticas
         lblTotalProdutos = new JLabel("Total Produtos: 0");
-        lblTotalProdutos.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        lblTotalProdutos.setFont(new Font("Segoe UI", Font.BOLD, 14));
         lblTotalProdutos.setForeground(COR_PRIMARIA);
         
         lblValorTotalEstoque = new JLabel("Valor Total: R$ 0,00");
-        lblValorTotalEstoque.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        lblValorTotalEstoque.setFont(new Font("Segoe UI", Font.BOLD, 14));
         lblValorTotalEstoque.setForeground(COR_SUCESSO);
         
         lblProdutosEstoqueBaixo = new JLabel("Estoque Baixo: 0");
-        lblProdutosEstoqueBaixo.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblProdutosEstoqueBaixo.setFont(new Font("Segoe UI", Font.BOLD, 12));
         lblProdutosEstoqueBaixo.setForeground(COR_ADVERTENCIA);
         
         lblProdutosSemEstoque = new JLabel("Sem Estoque: 0");
-        lblProdutosSemEstoque.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblProdutosSemEstoque.setFont(new Font("Segoe UI", Font.BOLD, 12));
         lblProdutosSemEstoque.setForeground(COR_PERIGO);
         
         // Botões de ação
-        btEntradaEstoque = criarBotao("Entrada Estoque", COR_SUCESSO);
-        btSaidaEstoque = criarBotao("Saída Estoque", COR_PERIGO);
-        btAjustarEstoque = criarBotao("Ajustar Estoque", COR_ADVERTENCIA);
-        btRelatorio = criarBotao("Relatório", COR_PRIMARIA);
-        btAtualizarPrecos = criarBotao("Atualizar Preços", COR_PRIMARIA);
+        btEntradaEstoque = ViewUtils.criarBotao("Entrada Estoque", COR_SUCESSO);
+        btSaidaEstoque = ViewUtils.criarBotao("Saída Estoque", COR_PERIGO);
+        btAjustarEstoque = ViewUtils.criarBotao("Ajustar Estoque", COR_ADVERTENCIA);
+        btRelatorio = ViewUtils.criarBotao("Relatório", COR_PRIMARIA);
+        btAtualizarPrecos = ViewUtils.criarBotao("Atualizar Preços", COR_PRIMARIA);
+        configurarTamanhoBotoes();
         
         // Tabela
-        modeloTabela = new DefaultTableModel();
+        modeloTabela = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
         modeloTabela.addColumn("Código");
         modeloTabela.addColumn("Nome");
         modeloTabela.addColumn("Categoria");
@@ -159,15 +162,17 @@ public class TelaEstoque extends JInternalFrame {
         modeloTabela.addColumn("Status");
         
         tabelaEstoque = new JTable(modeloTabela);
-        tabelaEstoque.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        tabelaEstoque.setRowHeight(25);
-        tabelaEstoque.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 14));
+        tabelaEstoque.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        tabelaEstoque.setRowHeight(24);
+        tabelaEstoque.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
         tabelaEstoque.getTableHeader().setBackground(COR_PRIMARIA);
         tabelaEstoque.getTableHeader().setForeground(Color.WHITE);
         
         scrollPaneTabela = new JScrollPane(tabelaEstoque);
-        scrollPaneTabela.setPreferredSize(new Dimension(900, 400));
+        scrollPaneTabela.setPreferredSize(new Dimension(760, 320));
         scrollPaneTabela.setBorder(BorderFactory.createLineBorder(COR_PRIMARIA, 1));
+        scrollPaneTabela.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrollPaneTabela.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
     }
     
     private void configurarLayout() {
@@ -197,9 +202,12 @@ public class TelaEstoque extends JInternalFrame {
         
         gbc.gridx = 0; gbc.gridy = 2;
         gbc.gridwidth = 2;
+        gbc.weightx = 1.0;
         panelFiltros.add(chkEstoqueBaixo, gbc);
         
         gbc.gridx = 2; gbc.gridy = 2;
+        gbc.gridwidth = 1;
+        gbc.weightx = 0;
         panelFiltros.add(btPesquisar, gbc);
         gbc.gridx = 3;
         panelFiltros.add(btLimpar, gbc);
@@ -241,6 +249,23 @@ public class TelaEstoque extends JInternalFrame {
         this.setMaximizable(true);
         this.setIconifiable(true);
         this.setResizable(true);
+    }
+
+    private void configurarTamanhoBotoes() {
+        JButton[] botoes = {
+            btPesquisar, btLimpar, btEntradaEstoque, btSaidaEstoque,
+            btAjustarEstoque, btRelatorio, btAtualizarPrecos
+        };
+
+        for (JButton botao : botoes) {
+            botao.setFont(new Font("Segoe UI", Font.BOLD, 12));
+            FontMetrics metricas = botao.getFontMetrics(botao.getFont());
+            int largura = Math.max(112, metricas.stringWidth(botao.getText()) + 32);
+            int altura = Math.max(36, metricas.getHeight() + 12);
+            Dimension tamanho = new Dimension(largura, altura);
+            botao.setPreferredSize(tamanho);
+            botao.setMinimumSize(tamanho);
+        }
     }
     
     private void configurarEventos() {
@@ -726,37 +751,5 @@ public class TelaEstoque extends JInternalFrame {
         lblValorTotalEstoque.setText("Valor Total: R$ " + String.format("%.2f", valorTotal));
         lblProdutosEstoqueBaixo.setText("Estoque Baixo: " + estoqueBaixo);
         lblProdutosSemEstoque.setText("Sem Estoque: " + semEstoque);
-    }
-    
-    private JTextField criarCampoTexto(String placeholder, int columns) {
-        JTextField campo = new JTextField(columns);
-        campo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        campo.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(COR_PRIMARIA, 1),
-            BorderFactory.createEmptyBorder(5, 8, 5, 8)
-        ));
-        return campo;
-    }
-    
-    private JButton criarBotao(String texto, Color cor) {
-        JButton botao = new JButton(texto);
-        botao.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        botao.setForeground(Color.WHITE);
-        botao.setBackground(cor);
-        botao.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
-        botao.setFocusPainted(false);
-        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
-        // Efeito hover
-        botao.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor.brighter());
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor);
-            }
-        });
-        
-        return botao;
     }
 }

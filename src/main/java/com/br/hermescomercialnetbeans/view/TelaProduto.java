@@ -3,6 +3,7 @@ package com.br.hermescomercialnetbeans.view;
 import com.br.hermescomercialnetbeans.dao.ProdutoDao;
 import com.br.hermescomercialnetbeans.connectionDB.PostgreSQLConnection;
 import com.br.hermescomercialnetbeans.model.Produto;
+import com.br.hermescomercialnetbeans.utils.ViewUtils;
 import org.apache.logging.log4j.LogManager;
 
 import javax.swing.*;
@@ -107,13 +108,13 @@ public class TelaProduto extends JInternalFrame {
         chkAtivo.setOpaque(false);
         
         // Botões
-        btNovo = criarBotao("Novo", COR_SUCESSO);
-        btSalvar = criarBotao("Salvar", COR_PRIMARIA);
-        btEditar = criarBotao("Editar", COR_SECUNDARIA);
-        btExcluir = criarBotao("Excluir", COR_PERIGO);
-        btCancelar = criarBotao("Cancelar", Color.GRAY);
-        btLimpar = criarBotao("Limpar", Color.ORANGE);
-        btPesquisar = criarBotao("Pesquisar", COR_PRIMARIA);
+        btNovo = ViewUtils.criarBotao("Novo", COR_SUCESSO);
+        btSalvar = ViewUtils.criarBotao("Salvar", COR_PRIMARIA);
+        btEditar = ViewUtils.criarBotao("Editar", COR_SECUNDARIA);
+        btExcluir = ViewUtils.criarBotao("Excluir", COR_PERIGO);
+        btCancelar = ViewUtils.criarBotao("Cancelar", Color.GRAY);
+        btLimpar = ViewUtils.criarBotao("Limpar", Color.ORANGE);
+        btPesquisar = ViewUtils.criarBotao("Pesquisar", COR_PRIMARIA);
         
         // Pesquisa
         txtPesquisa = new JTextField(20);
@@ -122,7 +123,12 @@ public class TelaProduto extends JInternalFrame {
         comboFiltro.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         
         // Tabela
-        modeloTabela = new DefaultTableModel();
+        modeloTabela = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
         modeloTabela.addColumn("ID");
         modeloTabela.addColumn("Código");
         modeloTabela.addColumn("Nome");
@@ -231,9 +237,15 @@ public class TelaProduto extends JInternalFrame {
         ));
         panelFormCompleto.setBackground(Color.WHITE);
         
+        JScrollPane scrollForm = new JScrollPane(panelFormCompleto);
+        scrollForm.setBorder(BorderFactory.createEmptyBorder());
+        scrollForm.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrollForm.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollForm.setPreferredSize(new Dimension(900, 320));
+        
         // Dividir a tela
         JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
-        splitPane.setTopComponent(panelFormCompleto);
+        splitPane.setTopComponent(scrollForm);
         splitPane.setBottomComponent(scrollPaneTabela);
         splitPane.setDividerLocation(250);
         
@@ -553,27 +565,5 @@ public class TelaProduto extends JInternalFrame {
         txtPrecoVenda.setText(produto.getPreco() != null ? produto.getPreco().toString() : "");
         txtEstoque.setText(produto.getEstoque() != null ? produto.getEstoque().toString() : "");
         chkAtivo.setSelected(produto.getAtivo());
-    }
-    
-    private JButton criarBotao(String texto, Color cor) {
-        JButton botao = new JButton(texto);
-        botao.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        botao.setForeground(Color.WHITE);
-        botao.setBackground(cor);
-        botao.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
-        botao.setFocusPainted(false);
-        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
-        // Efeito hover
-        botao.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor.brighter());
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor);
-            }
-        });
-        
-        return botao;
     }
 }

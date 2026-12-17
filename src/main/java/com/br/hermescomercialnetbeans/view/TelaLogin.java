@@ -4,12 +4,13 @@ import com.br.hermescomercialnetbeans.dao.UsuarioDao;
 import com.br.hermescomercialnetbeans.model.Usuario;
 import com.br.hermescomercialnetbeans.utils.ResponsiveUI;
 import com.br.hermescomercialnetbeans.utils.FontConfig;
+import com.br.hermescomercialnetbeans.utils.ViewUtils;
 import org.apache.logging.log4j.LogManager;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
+
+import java.awt.image.BufferedImage;
 
 /**
  * Tela de Login elegante para o sistema PDV
@@ -112,19 +113,11 @@ public class TelaLogin extends JDialog {
         lblVersao.setHorizontalAlignment(SwingConstants.CENTER);
         
         // Campos de texto
-        txtLogin = new JTextField(20);
-        txtLogin.setFont(new Font("Segoe UI", Font.PLAIN, 16));
-        txtLogin.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(COR_PRIMARIA, 1),
-            BorderFactory.createEmptyBorder(8, 12, 8, 12)
-        ));
+        txtLogin = ViewUtils.criarCampoTexto(20);
+        txtLogin.setToolTipText("Informe seu login");
         
-        txtSenha = new JPasswordField(20);
-        txtSenha.setFont(new Font("Segoe UI", Font.PLAIN, 16));
-        txtSenha.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(COR_PRIMARIA, 1),
-            BorderFactory.createEmptyBorder(8, 12, 8, 12)
-        ));
+        txtSenha = ViewUtils.criarCampoSenha(20);
+        txtSenha.setToolTipText("Informe sua senha");
         
         // Checkboxes
         chkMostrarSenha = new JCheckBox("Mostrar senha");
@@ -137,10 +130,9 @@ public class TelaLogin extends JDialog {
         chkLembrar.setForeground(COR_TEXTO);
         chkLembrar.setOpaque(false);
         
-        // Botões
-        btEntrar = criarBotao("Entrar", COR_SUCESSO);
-        btCancelar = criarBotao("Cancelar", COR_PERIGO);
-        btConfig = criarBotao("Config", COR_INFO);
+        btEntrar = ViewUtils.criarBotaoRedondo("Entrar", COR_SUCESSO);
+        btCancelar = ViewUtils.criarBotaoRedondo("Cancelar", COR_PERIGO);
+        btConfig = ViewUtils.criarBotaoRedondo("Config", COR_INFO);
     }
     
     private void configurarLayout() {
@@ -201,7 +193,6 @@ public class TelaLogin extends JDialog {
         
         // Configurar dialog
         this.setContentPane(panelPrincipal);
-        this.setSize(500, 450);
         this.setResizable(false);
         this.setLocationRelativeTo(null);
         this.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -229,39 +220,12 @@ public class TelaLogin extends JDialog {
             }
         });
         
-        // Eventos de teclado
-        txtLogin.addKeyListener(new KeyListener() {
-            @Override
-            public void keyTyped(KeyEvent e) {}
-            
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                    txtSenha.requestFocus();
-                }
-            }
-            
-            @Override
-            public void keyReleased(KeyEvent e) {}
-        });
-        
-        txtSenha.addKeyListener(new KeyListener() {
-            @Override
-            public void keyTyped(KeyEvent e) {}
-            
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                    autenticar();
-                }
-            }
-            
-            @Override
-            public void keyReleased(KeyEvent e) {}
-        });
-        
+        txtLogin.addActionListener(e -> txtSenha.requestFocusInWindow());
+        txtSenha.addActionListener(e -> autenticar());
+        getRootPane().setDefaultButton(btEntrar);
+
         // Foco inicial
-        txtLogin.requestFocus();
+        txtLogin.requestFocusInWindow();
     }
     
 private void aplicarTema() {
@@ -336,87 +300,21 @@ private void autenticar() {
         JOptionPane.showMessageDialog(this, mensagem, "Login", tipo);
     }
     
-    private JButton criarBotao(String texto, Color cor) {
-        JButton botao = new JButton(texto) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2d = (Graphics2D) g.create();
-                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                
-                // Desenhar fundo arredondado
-                g2d.setColor(getBackground());
-                g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 15, 15);
-                
-                // Desenhar texto
-                g2d.setColor(getForeground());
-                g2d.setFont(getFont());
-                FontMetrics fm = g2d.getFontMetrics();
-                int x = (getWidth() - fm.stringWidth(getText())) / 2;
-                int y = (getHeight() + fm.getAscent()) / 2 - fm.getDescent();
-                g2d.drawString(getText(), x, y);
-                
-                g2d.dispose();
-            }
-        };
-        
-        botao.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        botao.setForeground(COR_BRANCA);
-        botao.setBackground(cor);
-        botao.setBorder(BorderFactory.createEmptyBorder(12, 30, 12, 30));
-        botao.setFocusPainted(false);
-        botao.setContentAreaFilled(false);
-        botao.setOpaque(false);
-        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
-        // Efeito hover mais suave
-        botao.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor.brighter());
-                botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor);
-            }
-            public void mousePressed(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor.darker());
-            }
-            public void mouseReleased(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor.brighter());
-            }
-        });
-        
-        return botao;
-    }
-    
     private Icon criarIconeSistema() {
-        // Criar um ícone simples usando texto estilizado
-        JPanel iconPanel = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2d = (Graphics2D) g.create();
-                
-                // Desenhar círculo de fundo
-                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2d.setColor(COR_PRIMARIA);
-                g2d.fillOval(10, 10, 60, 60);
-                
-                // Desenhar texto "HC"
-                g2d.setColor(Color.WHITE);
-                g2d.setFont(new Font("Arial", Font.BOLD, 20));
-                FontMetrics fm = g2d.getFontMetrics();
-                String text = "HC";
-                int x = (80 - fm.stringWidth(text)) / 2;
-                int y = (80 + fm.getAscent()) / 2 - fm.getDescent();
-                g2d.drawString(text, x, y);
-                
-                g2d.dispose();
-            }
-        };
-        
-        iconPanel.setPreferredSize(new Dimension(80, 80));
-        iconPanel.setOpaque(false);
-        return null; // Retorna null por enquanto - ícone pode ser implementado posteriormente
+        BufferedImage image = new BufferedImage(80, 80, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2d = image.createGraphics();
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setColor(COR_PRIMARIA);
+        g2d.fillOval(10, 10, 60, 60);
+        g2d.setColor(Color.WHITE);
+        g2d.setFont(new Font("Arial", Font.BOLD, 28));
+        FontMetrics fm = g2d.getFontMetrics();
+        String text = "HC";
+        int x = (80 - fm.stringWidth(text)) / 2;
+        int y = (80 + fm.getAscent()) / 2 - fm.getDescent();
+        g2d.drawString(text, x, y);
+        g2d.dispose();
+        return new ImageIcon(image);
     }
     
     public Usuario getUsuarioAutenticado() {

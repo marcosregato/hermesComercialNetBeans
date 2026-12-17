@@ -5,6 +5,7 @@ import com.br.hermescomercialnetbeans.model.MovimentoCaixa;
 import com.br.hermescomercialnetbeans.model.Usuario;
 import org.apache.logging.log4j.LogManager;
 
+import com.br.hermescomercialnetbeans.utils.ViewUtils;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -102,7 +103,7 @@ public class TelaControleCaixaNova extends JInternalFrame {
         lblTotalSuprimentos.setForeground(COR_SUCESSO);
         
         // Campos de operação
-        txtValor = criarCampoTexto("0,00", 15);
+        txtValor = ViewUtils.criarCampoTexto("0,00", 15);
         txtObservacao = new JTextArea(3, 30);
         txtObservacao.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         txtObservacao.setLineWrap(true);
@@ -110,14 +111,19 @@ public class TelaControleCaixaNova extends JInternalFrame {
         txtObservacao.setBorder(BorderFactory.createLineBorder(COR_PRIMARIA, 1));
         
         // Botões
-        btAbrirCaixa = criarBotao("Abrir Caixa", COR_SUCESSO);
-        btFecharCaixa = criarBotao("Fechar Caixa", COR_PERIGO);
-        btSangria = criarBotao("Sangria", COR_PERIGO);
-        btSuprimento = criarBotao("Suprimento", COR_SUCESSO);
-        btConsultar = criarBotao("Consultar", COR_PRIMARIA);
+        btAbrirCaixa = ViewUtils.criarBotao("Abrir Caixa", COR_SUCESSO);
+        btFecharCaixa = ViewUtils.criarBotao("Fechar Caixa", COR_PERIGO);
+        btSangria = ViewUtils.criarBotao("Sangria", COR_PERIGO);
+        btSuprimento = ViewUtils.criarBotao("Suprimento", COR_SUCESSO);
+        btConsultar = ViewUtils.criarBotao("Consultar", COR_PRIMARIA);
         
         // Tabela
-        modeloTabela = new DefaultTableModel();
+        modeloTabela = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
         modeloTabela.addColumn("Data/Hora");
         modeloTabela.addColumn("Tipo");
         modeloTabela.addColumn("Valor");
@@ -589,35 +595,4 @@ public class TelaControleCaixaNova extends JInternalFrame {
         }
     }
     
-    private JTextField criarCampoTexto(String placeholder, int columns) {
-        JTextField campo = new JTextField(columns);
-        campo.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        campo.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(COR_PRIMARIA, 1),
-            BorderFactory.createEmptyBorder(5, 8, 5, 8)
-        ));
-        return campo;
-    }
-    
-    private JButton criarBotao(String texto, Color cor) {
-        JButton botao = new JButton(texto);
-        botao.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        botao.setForeground(Color.WHITE);
-        botao.setBackground(cor);
-        botao.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
-        botao.setFocusPainted(false);
-        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
-        // Efeito hover
-        botao.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor.brighter());
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                botao.setBackground(cor);
-            }
-        });
-        
-        return botao;
-    }
 }

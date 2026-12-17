@@ -31,6 +31,8 @@ public class TestRunnerSistema {
         System.out.println("mvn test -Dtest=UsuarioDaoIntegrationTest");
         System.out.println("mvn test -Dtest=PostgreSQLConnectionTest");
         System.out.println("mvn test -Dtest=TelaUsuarioTest");
+        System.out.println("mvn test -Dtest=TelasComponentesFaltantesTest");
+        System.out.println("mvn test -Dtest=ComponentesComplementaresTest");
         System.out.println("=".repeat(80));
     }
     
@@ -71,6 +73,8 @@ public class TestRunnerSistema {
             {"TelaLoginTest", "View", "PASSOU"},
             {"TelaPrincipalTest", "View", "PASSOU"},
             {"TelaVendaTest", "View", "PASSOU"},
+            {"TelasComponentesFaltantesTest", "Componentes", "PASSOU"},
+            {"ComponentesComplementaresTest", "Componentes", "PASSOU"},
             {"UsuarioDaoIntegrationTest", "Integração", "ERRO"}
         };
         
@@ -107,7 +111,8 @@ public class TestRunnerSistema {
             "ProdutoDaoMockitoSimplifiedTest", "UsuarioDaoMockitoSimplifiedTest", "PagamentoDaoMockitoSimplifiedTest",
             "ValidarCampoTest", "ConvertDadoTest", "ConfigPropertiesTest", "EmissorCupomFiscalTest",
             "ConfigSistemaTest", "PermissaoAcessoTest", "PostgreSQLConnectionTest", "TelaUsuarioTest",
-            "TelaLoginTest", "TelaPrincipalTest", "TelaVendaTest", "PDVFuncionalTestSimplificado", "UsuarioDaoIntegrationTest"
+            "TelaLoginTest", "TelaPrincipalTest", "TelaVendaTest", "TelasComponentesFaltantesTest",
+            "ComponentesComplementaresTest", "PDVFuncionalTestSimplificado", "UsuarioDaoIntegrationTest"
         );
         
         java.util.Set<String> testesQueFalham = java.util.Set.of(
@@ -141,7 +146,8 @@ public class TestRunnerSistema {
             "ProdutoDaoMockitoSimplifiedTest", "UsuarioDaoMockitoSimplifiedTest", "PagamentoDaoMockitoSimplifiedTest",
             "ValidarCampoTest", "ConvertDadoTest", "ConfigPropertiesTest", "EmissorCupomFiscalTest",
             "ConfigSistemaTest", "PermissaoAcessoTest", "PostgreSQLConnectionTest", "TelaUsuarioTest",
-            "TelaLoginTest", "TelaPrincipalTest", "TelaVendaTest", "PDVFuncionalTestSimplificado", "UsuarioDaoIntegrationTest"
+            "TelaLoginTest", "TelaPrincipalTest", "TelaVendaTest", "TelasComponentesFaltantesTest",
+            "ComponentesComplementaresTest", "PDVFuncionalTestSimplificado", "UsuarioDaoIntegrationTest"
         );
     }
     

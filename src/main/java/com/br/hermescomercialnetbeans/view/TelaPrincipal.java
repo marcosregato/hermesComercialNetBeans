@@ -12,6 +12,8 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
     private JDesktopPane desktop;
     private Usuario usuarioLogado;
+    private JLabel lblDataHora;
+    private JLabel lblStatusCaixa;
     
     // Cores do tema
     private static final Color COR_PRIMARIA = new Color(52, 152, 219);
@@ -70,25 +72,51 @@ public class TelaPrincipal extends javax.swing.JFrame {
         
         // Configurações da janela
         configurarJanela(menuBar);
+        
+        // Iniciar atualização periódica de data/hora e status de caixa
+        iniciarRelogio();
+        atualizarStatusCaixa();
     }
     
     private JMenuBar criarMenuBar() {
         JMenuBar menuBar = new JMenuBar();
+        menuBar.setOpaque(true);
         menuBar.setBackground(Color.WHITE);
-        menuBar.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200)));
+        menuBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(220, 220, 220)));
         menuBar.setPreferredSize(new Dimension(menuBar.getWidth(), 45));
-        
+
         // Menu Cadastros
         JMenu menuCadastro = criarMenu("Cadastros", COR_PRIMARIA);
-        JMenuItem itemUsuarios = criarMenuItem("Usuários", "Gerenciar usuários do sistema");
-        itemUsuarios.addActionListener(e -> abrirTela(new TelaUsuario()));
-        JMenuItem itemProdutos = criarMenuItem("Produtos", "Gerenciar produtos e estoque");
+        JMenu menuUsuarios = criarSubMenu("Usuários");
+        JMenuItem itemUsuariosCompleto = criarMenuItem("Gerenciamento Completo", "Gerenciar todos os dados de usuários");
+        itemUsuariosCompleto.addActionListener(e -> abrirTela(new TelaUsuario()));
+        JMenuItem itemDadosBasicos = criarMenuItem("Dados Básicos", "Gerenciar dados básicos dos usuários");
+        itemDadosBasicos.addActionListener(e -> abrirTela(new TelaUsuario(TelaUsuario.ABA_DADOS_BASICOS)));
+        JMenuItem itemUsuariosFuncionario = criarMenuItem("Funcionário", "Gerenciar dados de funcionários");
+        itemUsuariosFuncionario.addActionListener(e -> abrirTela(new TelaUsuario(TelaUsuario.ABA_FUNCIONARIO)));
+        JMenuItem itemUsuariosCliente = criarMenuItem("Cliente", "Gerenciar dados de clientes");
+        itemUsuariosCliente.addActionListener(e -> abrirTela(new TelaUsuario(TelaUsuario.ABA_CLIENTE)));
+        JMenuItem itemUsuariosFornecedor = criarMenuItem("Fornecedor", "Gerenciar dados de fornecedores");
+        itemUsuariosFornecedor.addActionListener(e -> abrirTela(new TelaUsuario(TelaUsuario.ABA_FORNECEDOR)));
+        menuUsuarios.add(itemUsuariosCompleto);
+        menuUsuarios.add(itemDadosBasicos);
+        menuUsuarios.add(itemUsuariosFuncionario);
+        menuUsuarios.add(itemUsuariosCliente);
+        menuUsuarios.add(itemUsuariosFornecedor);
+
+        JMenuItem itemProdutos = criarMenuItem("Produtos", "Gerenciar produtos");
         itemProdutos.addActionListener(e -> abrirTela(new TelaProduto()));
+
         JMenuItem itemEstoque = criarMenuItem("Estoque", "Controle completo de estoque");
         itemEstoque.addActionListener(e -> abrirTela(new TelaEstoque()));
-        menuCadastro.add(itemUsuarios);
-        menuCadastro.add(itemProdutos);
-        menuCadastro.add(itemEstoque);
+
+        JMenu menuProdutosEstoque = criarSubMenu("Produtos / Estoque");
+        menuProdutosEstoque.add(itemProdutos);
+        menuProdutosEstoque.add(itemEstoque);
+
+        menuCadastro.add(menuUsuarios);
+        menuCadastro.addSeparator();
+        menuCadastro.add(menuProdutosEstoque);
 
         // Menu Configurar
         JMenu menuConfigurar = criarMenu("Configurar", new Color(155, 89, 182));
@@ -96,17 +124,15 @@ public class TelaPrincipal extends javax.swing.JFrame {
         itemConfigImpressora.addActionListener(e -> abrirTela(new TelaConfiguracaoImpressora()));
         menuConfigurar.add(itemConfigImpressora);
 
-        // Menu Vendas
-        JMenu menuVenda = criarMenu("Vendas", new Color(46, 204, 113));
+        // Menu Operações com submenu de vendas e caixa
+        JMenu menuOperacoes = criarMenu("Operações", new Color(46, 204, 113));
         JMenuItem itemPdv = criarMenuItem("Frente de Caixa (PDV)", "Abrir frente de caixa para vendas");
         itemPdv.addActionListener(e -> abrirTela(new TelaVendaNova(usuarioLogado)));
-        menuVenda.add(itemPdv);
-
-        // Menu Caixa
-        JMenu menuCaixa = criarMenu("Caixa", new Color(230, 126, 34));
         JMenuItem itemControleCaixa = criarMenuItem("Controle de Caixa", "Gerenciar movimentos do caixa");
         itemControleCaixa.addActionListener(e -> abrirTela(new TelaControleCaixa(usuarioLogado)));
-        menuCaixa.add(itemControleCaixa);
+
+        menuOperacoes.add(itemPdv);
+        menuOperacoes.add(itemControleCaixa);
 
         // Menu Sair
         JMenu menuSair = criarMenu("Sair", new Color(231, 76, 60));
@@ -116,27 +142,37 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
         menuBar.add(menuCadastro);
         menuBar.add(menuConfigurar);
-        menuBar.add(menuVenda);
-        menuBar.add(menuCaixa);
+        menuBar.add(menuOperacoes);
+        menuBar.add(menuSair);
         menuBar.add(Box.createHorizontalGlue());
-        
-        // Label de status
+
         JLabel lblStatus = new JLabel("Hermes Comercial PDV v1.0");
         lblStatus.setFont(FontConfig.getFontePadrao());
         lblStatus.setForeground(Color.GRAY);
         menuBar.add(lblStatus);
-        
+
         return menuBar;
     }
-    
+
+    private JMenu criarSubMenu(String texto) {
+        JMenu subMenu = new JMenu(texto);
+        subMenu.setFont(FontConfig.getFontePadrao());
+        subMenu.setForeground(COR_TEXTO);
+        subMenu.setBackground(Color.WHITE);
+        subMenu.setOpaque(true);
+        subMenu.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return subMenu;
+    }
+
     private JMenu criarMenu(String texto, Color cor) {
         JMenu menu = new JMenu(texto);
         menu.setFont(FontConfig.getFonteSubtitulo());
         menu.setForeground(cor);
         menu.setBackground(Color.WHITE);
+        menu.setOpaque(true);
         menu.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
         menu.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
+
         menu.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseEntered(java.awt.event.MouseEvent evt) {
                 menu.setBackground(new Color(245, 245, 245));
@@ -145,10 +181,10 @@ public class TelaPrincipal extends javax.swing.JFrame {
                 menu.setBackground(Color.WHITE);
             }
         });
-        
+
         return menu;
     }
-    
+
     private JMenuItem criarMenuItem(String texto, String tooltip) {
         JMenuItem item = new JMenuItem(texto);
         item.setFont(FontConfig.getFontePadrao());
@@ -157,7 +193,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         item.setToolTipText(tooltip);
         item.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
         item.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
+
         item.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseEntered(java.awt.event.MouseEvent evt) {
                 item.setBackground(new Color(52, 152, 219));
@@ -168,7 +204,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
                 item.setForeground(COR_TEXTO);
             }
         });
-        
+
         return item;
     }
     
@@ -186,36 +222,20 @@ public class TelaPrincipal extends javax.swing.JFrame {
         lblTitulo.setForeground(COR_PRIMARIA);
         
         // Subtítulo
-        String usuarioNome = usuarioLogado != null ? usuarioLogado.getNome() : "Operador";
-        JLabel lblSubtitulo = new JLabel("Bem-vindo(a), " + usuarioNome + "!");
+        JLabel lblSubtitulo = new JLabel("Bem-vindo(a), " + (usuarioLogado != null ? usuarioLogado.getNome() : "Operador") + "!");
         lblSubtitulo.setFont(FontConfig.getFonteSubtitulo());
         lblSubtitulo.setForeground(Color.GRAY);
         
         // Data e hora
-        JLabel lblDataHora = new JLabel(java.time.LocalDateTime.now().format(
-            java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
-        ));
+        lblDataHora = new JLabel();
         lblDataHora.setFont(FontConfig.getFontePadrao());
         lblDataHora.setForeground(Color.DARK_GRAY);
+        atualizarDataHora();
         
         // Status do caixa
-        JLabel lblStatusCaixa = new JLabel();
-        try {
-            MovimentoCaixaDao movimentoDao = new MovimentoCaixaDao();
-            int caixasAbertos = movimentoDao.buscarMovimentosAbertos().size();
-            
-            if (caixasAbertos > 0) {
-                lblStatusCaixa.setText("Caixas Abertos: " + caixasAbertos);
-                lblStatusCaixa.setForeground(new Color(46, 204, 113)); // Verde
-            } else {
-                lblStatusCaixa.setText("Nenhum Caixa Aberto");
-                lblStatusCaixa.setForeground(new Color(231, 76, 60)); // Vermelho
-            }
-        } catch (Exception e) {
-            lblStatusCaixa.setText("Status Caixa: Indisponível");
-            lblStatusCaixa.setForeground(Color.GRAY);
-        }
+        lblStatusCaixa = new JLabel();
         lblStatusCaixa.setFont(FontConfig.getFonteSubtitulo());
+        atualizarStatusCaixa();
         
         // Painel esquerdo
         JPanel painelEsquerdo = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -236,7 +256,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         
         return painel;
     }
-    
+
     private void configurarJanela(JMenuBar menuBar) {
         setJMenuBar(menuBar);
         setTitle("Hermes Comercial - Sistema PDV");
@@ -255,7 +275,35 @@ public class TelaPrincipal extends javax.swing.JFrame {
             // Ignora se não conseguir carregar ícone
         }
     }
-    
+
+    private void atualizarDataHora() {
+        lblDataHora.setText(java.time.LocalDateTime.now().format(
+            java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+        ));
+    }
+
+    private void iniciarRelogio() {
+        new javax.swing.Timer(60000, e -> atualizarDataHora()).start();
+    }
+
+    private void atualizarStatusCaixa() {
+        try {
+            MovimentoCaixaDao movimentoDao = new MovimentoCaixaDao();
+            int caixasAbertos = movimentoDao.buscarMovimentosAbertos().size();
+            
+            if (caixasAbertos > 0) {
+                lblStatusCaixa.setText("Caixas Abertos: " + caixasAbertos);
+                lblStatusCaixa.setForeground(new Color(46, 204, 113));
+            } else {
+                lblStatusCaixa.setText("Nenhum Caixa Aberto");
+                lblStatusCaixa.setForeground(new Color(231, 76, 60));
+            }
+        } catch (Exception e) {
+            lblStatusCaixa.setText("Status Caixa: Indisponível");
+            lblStatusCaixa.setForeground(Color.GRAY);
+        }
+    }
+
     private Image createIcon() {
         // Cria um ícone simples programaticamente
         BufferedImage icon = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
@@ -293,11 +341,26 @@ public class TelaPrincipal extends javax.swing.JFrame {
         if (frame != null) {
             desktop.add(frame);
             frame.setVisible(true);
+            frame.toFront();
             try {
+                if (frame.isMaximizable() && deveMaximizar(frame)) {
+                    frame.setMaximum(true);
+                }
                 frame.setSelected(true);
             } catch (java.beans.PropertyVetoException e) {
                 e.printStackTrace();
             }
         }
+    }
+
+    private boolean deveMaximizar(JInternalFrame frame) {
+        // Telas de configuração menores não devem abrir maximizadas.
+        if (frame instanceof TelaConfiguracaoImpressora) {
+            return false;
+        }
+
+        return frame instanceof TelaVendaNova
+            || frame instanceof TelaEstoque
+            || frame instanceof TelaControleCaixa;
     }
 }

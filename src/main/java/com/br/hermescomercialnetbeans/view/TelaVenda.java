@@ -16,6 +16,7 @@ import com.br.hermescomercialnetbeans.model.ItemVenda;
 import com.br.hermescomercialnetbeans.model.Pagamento;
 import com.br.hermescomercialnetbeans.model.Usuario;
 import com.br.hermescomercialnetbeans.utils.EmissorCupomFiscal;
+import java.awt.Color;
 import java.util.List;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
@@ -110,6 +111,7 @@ public class TelaVenda extends javax.swing.JInternalFrame {
         });
 
         btPesquisar.setText("PESQUISAR");
+        btPesquisar.setForeground(Color.DARK_GRAY);
         btPesquisar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 adicionarProduto();
@@ -155,14 +157,21 @@ public class TelaVenda extends javax.swing.JInternalFrame {
             new String [] {
                 "Item", "Código", "Descrição", "Qtd", "Vl. Unit", "Subtotal"
             }
-        ));
+        ) {
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return false;
+            }
+        });
         jScrollPane1.setViewportView(tabelaItens);
+        jScrollPane1.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        jScrollPane1.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 
         lblTotal.setFont(new java.awt.Font("Tahoma", 1, 24)); // NOI18N
         lblTotal.setText("TOTAL: R$ 0,00");
 
         btFinalizar.setBackground(new java.awt.Color(0, 153, 51));
-        btFinalizar.setForeground(new java.awt.Color(255, 255, 255));
+        btFinalizar.setForeground(Color.DARK_GRAY);
         btFinalizar.setText("FINALIZAR VENDA (F10)");
         btFinalizar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -171,6 +180,7 @@ public class TelaVenda extends javax.swing.JInternalFrame {
         });
 
         btRemoverItem.setText("Remover Item");
+        btRemoverItem.setForeground(Color.DARK_GRAY);
         btRemoverItem.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btRemoverItemActionPerformed(evt);
@@ -178,7 +188,7 @@ public class TelaVenda extends javax.swing.JInternalFrame {
         });
 
         btImprimirCupom.setBackground(new java.awt.Color(0, 102, 204));
-        btImprimirCupom.setForeground(new java.awt.Color(255, 255, 255));
+        btImprimirCupom.setForeground(Color.DARK_GRAY);
         btImprimirCupom.setText("Imprimir Cupom");
         btImprimirCupom.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {

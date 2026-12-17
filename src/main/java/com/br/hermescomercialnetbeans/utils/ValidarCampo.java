@@ -162,6 +162,20 @@ public class ValidarCampo {
 		}
 	}
 
+	public boolean validarData(String dataInicio, String dataFim) {
+		if (dataInicio == null || dataInicio.isEmpty() || dataFim == null || dataFim.isEmpty()) {
+			return false;
+		}
+		try {
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+			LocalDate inicio = LocalDate.parse(dataInicio, formatter);
+			LocalDate fim = LocalDate.parse(dataFim, formatter);
+			return !inicio.isAfter(fim);
+		} catch (DateTimeParseException e) {
+			return false;
+		}
+	}
+
 
 
 
