@@ -67,7 +67,6 @@ class TelaUsuarioTest {
             assertTrue(componentes.length > 0);
             
             // Procurar por painel de filtros
-            boolean encontrouPainelFiltros = encontrarComponentePorNome(telaUsuario, "painelFiltros") != null;
             boolean encontrouScrollTabela = encontrarComponentePorClasse(telaUsuario, "javax.swing.JScrollPane") != null;
             boolean encontrouTabela = encontrarComponentePorClasse(telaUsuario, "javax.swing.JTable") != null;
             
@@ -145,21 +144,6 @@ class TelaUsuarioTest {
     }
     
     // Métodos auxiliares para encontrar componentes
-    private Component encontrarComponentePorNome(Container container, String nome) {
-        for (Component componente : container.getComponents()) {
-            if (nome.equals(componente.getName())) {
-                return componente;
-            }
-            if (componente instanceof Container) {
-                Component encontrado = encontrarComponentePorNome((Container) componente, nome);
-                if (encontrado != null) {
-                    return encontrado;
-                }
-            }
-        }
-        return null;
-    }
-    
     private Component encontrarComponentePorClasse(Container container, String className) {
         for (Component componente : container.getComponents()) {
             if (className.equals(componente.getClass().getName())) {

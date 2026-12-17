@@ -54,7 +54,6 @@ public class TelaLogin extends JDialog {
     private static final Color COR_INFO = new Color(52, 152, 219);
     private static final Color COR_FUNDO = new Color(236, 240, 241);
     private static final Color COR_TEXTO = new Color(44, 62, 80);
-    private static final Color COR_BRANCA = new Color(255, 255, 255);
     
     public TelaLogin() {
         super((Frame) null, "Hermes Comercial - Login", true);

@@ -1,7 +1,6 @@
 package com.br.hermescomercialnetbeans.security;
 
 import com.br.hermescomercialnetbeans.utils.ValidarCampo;
-import com.br.hermescomercialnetbeans.utils.ConvertDado;
 import com.br.hermescomercialnetbeans.model.Usuario;
 import com.br.hermescomercialnetbeans.model.Venda;
 import com.br.hermescomercialnetbeans.model.ItemVenda;
@@ -20,12 +19,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class SecurityTest {
     
     private ValidarCampo validarCampo;
-    private ConvertDado convertDado;
     
     @BeforeEach
     void setUp() {
         validarCampo = new ValidarCampo();
-        convertDado = new ConvertDado();
     }
     
     @Test
